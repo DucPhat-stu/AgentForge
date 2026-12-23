@@ -1,0 +1,15 @@
+# Danh mục theo core-docs §9. Chờ S0.4–S0.5 trước khi điền model.
+# Chỉ dùng Ollama trong free-local. Định dạng run.yaml §4.4 còn chờ đồng bộ.
+profiles:
+  free-local:
+    fast: []
+    smart: []
+  free:
+    fast: []
+    smart: []
+  hybrid:
+    fast: []
+    smart: []
+  paid:
+    fast: []
+    smart: []

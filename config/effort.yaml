@@ -1,0 +1,21 @@
+# core-docs §9. support_sample_rate applies only to verifier tier 3.
+low:
+  brief: fast
+  scope: fast
+  plan: null
+  execute: fast
+  support_sample_rate: 0.0
+
+medium:
+  brief: fast
+  scope: fast
+  plan: fast
+  execute: smart
+  support_sample_rate: 0.3
+
+high:
+  brief: smart
+  scope: smart
+  plan: smart
+  execute: smart
+  support_sample_rate: 1.0

@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentforge-research"
+version = "0.1.0.dev0"
+description = "Local research workspace for AgentForge Research"
+requires-python = ">=3.10"
+
+[project.optional-dependencies]
+test = ["pytest>=7", "PyYAML>=6"]
+
+[project.scripts]
+agentforge = "agentforge.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+namespaces = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

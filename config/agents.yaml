@@ -1,0 +1,16 @@
+# Router và context là các bước xử lý bằng code. Verifier bắt buộc ở bước cuối.
+workflow:
+  - brief
+  - scope
+  - plan
+  - router
+  - context
+  - execute
+  - verify
+
+agents:
+  briefer: {step: brief}
+  scoper: {step: scope}
+  planner: {step: plan}
+  retriever: {step: execute}
+  writer: {step: execute}

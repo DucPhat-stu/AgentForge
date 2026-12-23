@@ -1,0 +1,19 @@
+**/.obsidian/workspace.json
+**/.obsidian/workspace-mobile.json
+**/.obsidian/cache/
+
+# Local research data. Keep the package src/agentforge/vault/ visible.
+/vault/
+.env
+.env.*
+!.env.example
+
+# Python development
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+/build/
+/dist/
+.coverage
