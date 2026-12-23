@@ -30,6 +30,24 @@ python -m venv .venv
 
 Bộ kiểm thử dùng pytest và PyYAML để kiểm tra cấu hình. Không cần model, khóa API hoặc kết nối dịch vụ bên ngoài khi chạy test.
 
+## CI/CD
+
+Workflow `.github/workflows/ci-cd.yml` chạy test và gửi coverage lên SonarCloud
+trên pull request và khi push lên `main`. Chỉ push thành công lên `main` mới
+build và đẩy image `ghcr.io/ducphat-stu/agentforge` lên GitHub Container Registry
+với tag commit SHA và `latest`.
+
+Trong repository GitHub, cấu hình Actions secret `SONAR_TOKEN` và hai Actions
+variables `SONAR_ORGANIZATION`, `SONAR_PROJECT_KEY` theo đúng thông tin dự án
+SonarCloud. Workflow dùng `GITHUB_TOKEN` để đăng nhập GHCR; bật quyền cho
+GitHub Actions tạo và ghi package nếu repository yêu cầu.
+
+Image chạy CLI `agentforge`; ví dụ khởi tạo vault trong thư mục hiện hành:
+
+```powershell
+docker run --rm -v "${PWD}:/workspace" ghcr.io/ducphat-stu/agentforge:latest init-vault
+```
+
 ## Cây dự án
 
 ```text
