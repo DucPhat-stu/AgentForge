@@ -42,11 +42,11 @@ Mục tiêu: **loại bỏ giả định chưa kiểm chứng**. Mỗi spike ghi
 **Acceptance:** 4 tệp spike + một tệp quyết định; cập nhật §11 và §9 của `core-docs.md`.
 
 ### Sprint 1 — Nền tảng
-- [ ] S1.1 Tái cấu trúc repo theo `core-docs.md` §3 (giữ mã đã có).
-- [ ] S1.2 Pydantic models cho artifact (brief/scope/plan/run) + đọc/ghi markdown có front matter.
-- [ ] S1.3 SQLite schema (§7) + lớp `Storage` trừu tượng.
-- [ ] S1.4 Run workspace `vault/runs/<id>/`.
-- [ ] S1.5 FastAPI: `/health`, `POST /runs` (khung), `GET /runs/{id}`; CLI tương ứng.
+- [x] S1.1 Tái cấu trúc repo theo `core-docs.md` §3 (giữ mã đã có).
+- [x] S1.2 Pydantic models cho artifact (brief/scope/plan/run) + đọc/ghi markdown có front matter.
+- [x] S1.3 SQLite schema (§7) + lớp `Storage` trừu tượng.
+- [x] S1.4 Run workspace `vault/runs/<id>/`.
+- [x] S1.5 FastAPI: `/health`, `POST /runs` (khung), `GET /runs/{id}`; CLI tương ứng.
 
 **Acceptance:** tạo run rỗng qua API và CLI, thấy thư mục + bản ghi DB; `pytest` xanh.
 

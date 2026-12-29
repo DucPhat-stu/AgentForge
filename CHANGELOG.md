@@ -1,5 +1,14 @@
 # Nhật ký thay đổi
 
+## 2026-12-29 · Sprint 1 · Nền tảng cục bộ
+
+- Kiểm tra lại khung S1.1 và giữ lệnh `agentforge init-vault`. Hoàn tất S1.2–S1.5 theo §4, §7 và §12.
+- Dùng Pydantic để kiểm tra dữ liệu và PyYAML để đọc, ghi `brief.md`, `scope.md`, `plan.md` có YAML front matter và `run.yaml`. Ghi qua tệp tạm rồi thay thế nguyên tử.
+- Thêm giao diện `Storage`, migration SQLite có checksum, WAL, khóa ngoại và FTS5 giữ dấu tiếng Việt. Mỗi run tạo thư mục trống `vault/runs/<id>/` và một bản ghi `queued` trong `vault/.index/agentforge.db`. Prompt gốc chỉ lưu ở `runs.user_prompt`.
+- FastAPI cung cấp `GET /health`, `POST /runs` và `GET /runs/{id}`. Đặt biến môi trường `AGENTFORGE_TOKEN` trước khi chạy `uvicorn agentforge.api.app:app --host 127.0.0.1`. Hai route run yêu cầu Bearer token. CLI dùng chung vault tại thư mục làm việc qua `agentforge health`, `agentforge runs create --prompt "..."` và `agentforge runs get <id>`.
+- Mặc định dùng `medium`, `generic` và profile `free`. Sprint 1 chưa gọi model hoặc connector. Chờ spike S0 trước khi tích hợp. Hoãn `free-local`, trường `profile` trong POST và các phần mở rộng `[EXT]`.
+- Nghiệm thu trên Python 3.10.11 với 21 test đạt. Dùng HTTPX kiểm thử API, chạy Uvicorn và CLI thật trên vault tạm, đối chiếu hai thư mục với hai bản ghi DB và kiểm tra khóa ngoại, tính toàn vẹn SQLite.
+
 ## 2026-12-23 · S1.1 · Khung dự án
 
 - Tạo cấu trúc `src/agentforge/` từ đầu tại MultiAgent theo `docs/core-docs.md` §3, kèm `storage/migrations/` theo ERD §6.
