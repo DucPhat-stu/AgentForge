@@ -7,9 +7,15 @@ name = "agentforge-research"
 version = "0.1.0.dev0"
 description = "Local research workspace for AgentForge Research"
 requires-python = ">=3.10"
+dependencies = [
+    "fastapi>=0.115,<1",
+    "pydantic>=2.7,<3",
+    "PyYAML>=6",
+    "uvicorn>=0.30,<1",
+]
 
 [project.optional-dependencies]
-test = ["pytest>=7", "pytest-cov>=4", "PyYAML>=6"]
+test = ["pytest>=7", "pytest-cov>=4", "httpx>=0.27,<1"]
 
 [project.scripts]
 agentforge = "agentforge.cli:main"
@@ -17,6 +23,9 @@ agentforge = "agentforge.cli:main"
 [tool.setuptools.packages.find]
 where = ["src"]
 namespaces = false
+
+[tool.setuptools.package-data]
+"agentforge.storage" = ["migrations/*.sql"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
