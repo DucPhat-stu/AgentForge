@@ -18,6 +18,8 @@
 
 **Quy tắc chia việc:** nếu một sprint cần hơn 5 task hoặc 8 tệp thì tách thành hai sprint.
 
+**Quy tắc cô lập nhánh ([AGENTS.md](../AGENTS.md)):** Trên nhánh `main` (backend), chỉ sửa phạm vi backend — **KHÔNG** sửa `frontend/`, `docs/design.md`, `docs/planFE.md` hay tệp thuộc sprint frontend đang chạy trên `frontend(design)` để tránh conflict khi merge.
+
 ## 1. Lộ trình tổng
 
 | Phiên bản | Mục tiêu | Điều kiện qua cửa |
