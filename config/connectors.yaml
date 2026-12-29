@@ -1,0 +1,10 @@
+# S0.1 · Use only the work URI and the Location supplied by Cellar.
+eurlex:
+  sparql: https://publications.europa.eu/webapi/rdf/sparql
+  cellar: https://publications.europa.eu/resource/cellar/
+  query: |-
+    PREFIX cdm: <http://publications.europa.eu/ontology/cdm#>
+    PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+    SELECT DISTINCT ?work WHERE {
+      ?work cdm:resource_legal_id_celex "$celex"^^xsd:string .
+    } LIMIT 3
