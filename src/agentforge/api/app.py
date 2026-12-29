@@ -11,14 +11,20 @@ from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
+from ..pipeline.engine import MockProvider, PlanningEngine
 from ..storage import (
-    CreateRun, Health, RunInfo, RunSummary, SQLiteStorage, Storage, StorageError,
+    ApprovalConflict, CreateRun, Health, PlanDecision, RunInfo, RunSummary, SQLiteStorage,
+    Storage, StorageError, WaitingPlan,
 )
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.storage = SQLiteStorage(Path("vault"))
+    app.state.planner = None
+    if os.environ.get("AGENTFORGE_PROVIDER") == "mock":
+        config = Path(os.environ.get("AGENTFORGE_CONFIG", "config"))
+        app.state.planner = PlanningEngine(app.state.storage, config, MockProvider())
     yield
 
 
@@ -56,13 +62,25 @@ def health(store: Store) -> Health:
 
 
 @app.post("/runs", status_code=202, dependencies=[Depends(require_token)])
-def create_run(request: CreateRun, store: Store) -> RunSummary:
-    return store.create_run(request)
+def create_run(request: Request, body: CreateRun, store: Store) -> RunSummary:
+    engine: PlanningEngine | None = request.app.state.planner
+    return engine.create(body) if engine else store.create_run(body)
 
 
 @app.get("/runs/{id}", dependencies=[Depends(require_token)])
-def get_run(id: UUID, store: Store) -> RunInfo:
+def get_run(id: UUID, store: Store) -> WaitingPlan | RunInfo:
     run = store.get_run(id)
     if run is None:
         raise HTTPException(404, "Run not found")
     return run
+
+
+@app.post("/runs/{id}/approve", dependencies=[Depends(require_token)])
+def approve_plan(id: UUID, decision: PlanDecision, store: Store) -> RunSummary:
+    try:
+        result = store.decide_plan(id, decision)
+    except ApprovalConflict as error:
+        raise HTTPException(409, "Run is not waiting for this plan version") from error
+    if result is None:
+        raise HTTPException(404, "Run not found")
+    return result
