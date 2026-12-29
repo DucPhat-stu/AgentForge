@@ -12,19 +12,19 @@ updated: 2026-12-23
 
 [[INDEX|Tổng quan]] · [[sprint-status|Tiến độ]]
 
-| Đường dẫn | Vai trò |
-| --- | --- |
-| `pyproject.toml` và `src/agentforge/cli.py` | Đóng gói Python ≥ 3.10 và lệnh `agentforge init-vault` |
-| `config/` | Cấu hình agent, model, effort, ba domain và quy tắc G/L |
-| `src/agentforge/core/` | Provider, mức sử dụng, ngân sách và cấu hình cho [[mod-model-router]] |
-| `src/agentforge/pipeline/` và `agents/` | [[Welcome\|Engine]] điều phối các bước. Năm agent đảm nhận phần nội dung |
-| `src/agentforge/connectors/` | [[mod-connectors\|Nguồn cục bộ và nguồn cần thử nghiệm]] |
-| `src/agentforge/verify/` | [[mod-verifier\|Kiểm nguồn và nhận định]] |
-| `src/agentforge/storage/` và `vault/` | [[mod-storage\|SQLite, Markdown và context pack]] |
-| `src/agentforge/scheduler/` | [[mod-scheduler\|Bản tin và lịch chạy bù]] |
-| `src/agentforge/api/` | Vị trí cho ứng dụng FastAPI cùng `routes/` từ S1.5 |
-| `tests/` | Unit, integration và golden set |
-| `docs/` | Tài liệu gốc, `system-design/`, `spikes/`, `decisions/`, `reviews/` |
+| Đường dẫn                                   | Vai trò                                                                  |
+| ------------------------------------------- | ------------------------------------------------------------------------ |
+| `pyproject.toml` và `src/agentforge/cli.py` | Đóng gói Python ≥ 3.10 và lệnh `agentforge init-vault`                   |
+| `config/`                                   | Cấu hình agent, model, effort, ba domain và quy tắc G/L                  |
+| `src/agentforge/core/`                      | Provider, mức sử dụng, ngân sách và cấu hình cho [[mod-model-router]]    |
+| `src/agentforge/pipeline/` và `agents/`     | [[Welcome\|Engine]] điều phối các bước. Năm agent đảm nhận phần nội dung |
+| `src/agentforge/connectors/`                | [[mod-connectors\|Nguồn cục bộ và nguồn cần thử nghiệm]]                 |
+| `src/agentforge/verify/`                    | [[mod-verifier\|Kiểm nguồn và nhận định]]                                |
+| `src/agentforge/storage/` và `vault/`       | [[mod-storage\|SQLite, Markdown và context pack]]                        |
+| `src/agentforge/scheduler/`                 | [[mod-scheduler\|Bản tin và lịch chạy bù]]                               |
+| `src/agentforge/api/`                       | Vị trí cho ứng dụng FastAPI cùng `routes/` từ S1.5                       |
+| `tests/`                                    | Unit, integration và golden set                                          |
+| `docs/`                                     | Tài liệu gốc, `system-design/`, `spikes/`, `decisions/`, `reviews/`      |
 
 ## Hai nơi lưu dữ liệu
 
