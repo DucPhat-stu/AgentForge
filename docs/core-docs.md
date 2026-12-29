@@ -150,7 +150,7 @@ limits: {max_cost_usd: float, max_calls: int}
 Chọn **theo từng bước**, không chọn một lần cho cả tác vụ.
 
 ### 4.5 Đường tắt theo effort
-- `low`: bỏ bước 3–4 (plan tự động, không duyệt), kiểm duyệt tầng 1–2.
+- `low`: bỏ gọi planner ở bước 3. Code tạo kế hoạch mặc định và định tuyến theo `effort.yaml` để vẫn ghi đủ `plan.md` và `run.yaml`. Không duyệt với tác vụ chỉ đọc, kiểm duyệt tầng 1–2.
 - `medium`: chạy đủ, plan không cần duyệt, tầng 3 lấy mẫu.
 - `high`: chạy đủ, **duyệt plan**, tầng 3 cho mọi nhận định, dùng model thứ hai để kiểm nếu có.
 
@@ -334,6 +334,12 @@ Quy tắc: chưa có spike xác nhận thì **không** viết connector dựa tr
 
 ## 12. API cục bộ (FastAPI, `127.0.0.1`)
 
+**Lập kế hoạch ngoại tuyến (S2).** Chạy server từ thư mục dự án với `AGENTFORGE_PROVIDER=mock` và `AGENTFORGE_TOKEN`. Nếu không chọn provider, `POST /runs` giữ hành vi tạo run rỗng của S1. Các route run yêu cầu Bearer token.
+
+- `POST /runs` giữ nguyên body và trả 202 với `run_id` và `status`. Chế độ mock hoàn tất bước 1–4 trước khi trả. `queued` với bốn bản ghi bước nghĩa là sẵn sàng cho bước 5. Nếu cần duyệt, trạng thái là `waiting_approval`, bốn tệp đã có trong workspace. Lỗi lập kế hoạch chuyển run sang `failed` hoặc `budget_exceeded`.
+- Khi chờ duyệt, `GET /runs/{id}` trả thêm `pending_gate="plan"` và `payload_hash` (SHA-256, 64 ký tự hex thường của các byte trong `plan.md`). Xem tệp và đối chiếu mã băm trước khi duyệt.
+- `POST /runs/{id}/approve` nhận `{"gate":"plan","decision":"approved","payload_hash":"<hash>"}` hoặc `decision="rejected"`. Trả 200 với `run_id` và trạng thái `queued` hoặc `cancelled`. Trả 404 nếu không có run, 409 nếu sai phiên bản hoặc không còn chờ duyệt, 422 nếu sai cấu trúc. S2 chỉ mở cổng plan, chưa thực thi bước 5–7.
+
 | Method | Đường dẫn | Mục đích |
 |---|---|---|
 | GET | `/health` | Kiểm tra sống, phiên bản, model khả dụng |
@@ -424,3 +430,4 @@ Hướng đã nêu: app local, nền kem, bố cục lấy cảm hứng từ gia
 | ADR-07 | API cục bộ tách khỏi UI | Sau này ra bản web dùng lại lõi | Chốt |
 | ADR-08 | Giao diện bàn sau | Theo yêu cầu người dùng | Chốt |
 | [ADR-09](decisions/ADR-09-sprint-0.md) | Chọn model thử nghiệm cục bộ và nguồn v1, giữ ngưỡng quote match 95 | Bốn spike S0 và phép thử sai số, phủ định | Chốt phạm vi S0 |
+| ADR-10 | S2 chạy với MockProvider khi bật rõ ràng, low tạo plan bằng code, high duyệt đúng phiên bản sau bước 4 | Giữ hành vi tạo run rỗng của S1, đủ bốn artifact, tránh duyệt nhầm hoặc duyệt lặp | Chốt S2 |
