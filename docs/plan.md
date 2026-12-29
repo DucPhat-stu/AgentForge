@@ -60,13 +60,17 @@ Mục tiêu: **loại bỏ giả định chưa kiểm chứng**. Mỗi spike ghi
 **Acceptance** đạt ngày 29/12/2026 với `MockProvider`. Từ prompt tạo đủ 4 artifact hợp lệ theo schema. `low` bỏ gọi planner, dùng kế hoạch tự động. `high` chờ duyệt. Xem [cách chạy lại](MultiAgent/codebase/sprint-status.md#chạy-lại-sprint-2).
 
 ### Sprint 3 — Connector và bộ nhớ đệm nguồn
-- [ ] S3.1 `Connector` base + `SourceDoc` + cache `vault/sources/` (hash nội dung).
-- [ ] S3.2 `local_files` (PDF/docx/md) với bản đồ locator.
-- [ ] S3.3 `eurlex` (theo kết quả S0.1).
-- [ ] S3.4 `scholar` (theo S0.2).
-- [ ] S3.5 `vbpl` **chỉ nếu S0.3 là GO**; nếu không, ghi rõ và bỏ.
+- [x] S3.1 `Connector`, `SourceRef`, `SourceDoc` và cache bản gốc theo SHA-256 trong `vault/sources/`.
+- [x] S3.2 `local_files` đọc PDF có lớp chữ, DOCX và Markdown. Lập bản đồ trang, đoạn và tiêu đề điều, khoản, điểm tiếng Việt nhận diện được.
+- [x] S3.3 `eurlex` tra CELEX và lấy XHTML Anh/Pháp theo [S0.1](spikes/eurlex.md). Giữ trạng thái hiệu lực `UNVERIFIED`.
+- [ ] S3.4 **Hoãn** `scholar` theo [S0.2](spikes/scholar.md). Ba lần HTTP 429 khi không có khóa. Chỉ xét lại sau khi kiểm chứng được DOI, abstract và quyền sử dụng.
+- [x] S3.5 **Bỏ** `vbpl` tự động theo [S0.3 NO-GO](spikes/vbpl.md). HTTP 403, chưa xác nhận quyền truy cập máy. Dùng `local_files` cho nguồn Việt Nam.
 
 **Acceptance:** mỗi connector có test với dữ liệu ghi sẵn (fixture); tải một nguồn thật, lưu cache, `locator_exists` đúng/sai đúng.
+
+**Nghiệm thu 29/12/2026** · 47 test đạt, gồm 17 test [connector](../tests/unit/test_connectors.py). Hai bản CELEX `32016R0679` đều khớp SHA-256 của S0.1, có đủ 99 điều và đọc lại được từ cache khi chặn mạng. Đối chiếu đúng nội dung `Article 5(1)(a)`, trả về sai cho `Article 5(3)` và `art_100`. Đã chạy Uvicorn và kiểm thử hồi quy API run với MockProvider.
+
+**Câu hỏi mở** · Cần spike riêng để xác định bản hợp nhất và hiệu lực tại ngày yêu cầu. Điều kiện mở lại hai nguồn NO-GO được ghi trong S0.2 và S0.3.
 
 ### Sprint 4 — Bộ kiểm duyệt (verifier)
 - [ ] S4.1 `quote_match` (§6.3) + test với cặp đúng/sai/gần đúng.

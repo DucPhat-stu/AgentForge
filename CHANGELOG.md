@@ -1,5 +1,13 @@
 # Nhật ký thay đổi
 
+## 2026-12-29 · Sprint 3 · Connector và bộ nhớ đệm nguồn
+
+- Triển khai giao diện Python theo §11. `SourceCache` giữ bản gốc tại `vault/sources/<sha256>`, lưu xuất xứ và thời điểm lấy trong `refs/`, kiểm tra hash trước khi dựng lại locator từ cache. Mỗi locator trỏ tới `text[start:end]`. Nhãn trùng hoặc rỗng không dùng để xác nhận trích dẫn.
+- `LocalFilesConnector` tìm theo tên tệp trong thư mục người dùng chọn. PDF dùng số trang gốc như `page:2`, DOCX và Markdown dùng `paragraph:1`. Hỗ trợ tiêu đề tiếng Việt như `Điều 5 khoản 1 điểm a`. Chưa có OCR cho PDF ảnh.
+- `EurLexConnector` tra CELEX qua SPARQL, lấy XHTML từ Cellar bằng HTTPS với `language` là `eng` hoặc `fra`. Đặt endpoint tại `config/connectors.yaml`. Giới hạn số lần thử lại khi gặp 429/503 và tôn trọng `Retry-After`. Chưa xác minh phiên bản hợp nhất và hiệu lực. Hoãn Scholar và bỏ truy cập tự động vbpl.vn theo [ADR-09](docs/decisions/ADR-09-sprint-0.md).
+- Thêm `pypdf` để trích chữ theo trang, `defusedxml` để đọc XML của DOCX và XHTML an toàn hơn. Chuyển `httpx` từ nhóm test sang phụ thuộc chạy cho Cellar. Giữ nguyên API cục bộ, schema, artifact, cấu hình nguồn của pipeline và Verifier.
+- 47 test đạt, coverage 97%. Kiểm tra hai bản thật của CELEX `32016R0679` với cache trong vault tạm và đọc lại ngoại tuyến. Uvicorn và HTTPX đã kiểm tra sức khỏe, xác thực, tạo và đọc run, duyệt, từ chối và chặn quyết định lặp.
+
 ## 2026-12-29 · Sprint 2 · Lập kế hoạch và duyệt nội bộ
 
 - Thêm `MockProvider` và engine chạy bước 1–4 khi server bật `AGENTFORGE_PROVIDER=mock`. Giữ luồng tạo run rỗng của S1 khi chưa chọn provider. Không phát sinh kết nối model, connector hay chi phí bên ngoài.
