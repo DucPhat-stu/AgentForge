@@ -1,0 +1,34 @@
+$kind: http-request
+name: Create Run (Law Compare High Effort)
+method: POST
+url: '{{baseUrl}}/runs'
+order: 2000
+description: "Tạo một run với `effort: high` và `domain: law_compare`, tự động lưu `run_id` vào biến `runId`."
+headers:
+  - key: Content-Type
+    value: application/json
+  - key: Authorization
+    value: 'Bearer {{token}}'
+body:
+  type: json
+  content: |-
+    {
+      "prompt": "Đối chiếu quy định chuyển dữ liệu xuyên biên giới giữa Việt Nam và EU",
+      "effort": "high",
+      "domain": "law_compare"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |
+      pm.test("Status code is 202", function () {
+          pm.response.to.have.status(202);
+      });
+
+      pm.test("Returns queued run_id and saves to environment", function () {
+          const data = pm.response.json();
+          pm.expect(data.status).to.eql("queued");
+          pm.expect(data.run_id).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
+          pm.environment.set("runId", data.run_id);
+          pm.collectionVariables.set("runId", data.run_id);
+      });

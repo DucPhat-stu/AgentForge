@@ -1,0 +1,16 @@
+$kind: http-request
+name: GET runs - Invalid UUID (422)
+method: GET
+url: '{{baseUrl}}/runs/bad-id'
+order: 5000
+description: Truy vấn với ID không phải UUID -> mong đợi 422.
+headers:
+  - key: Authorization
+    value: 'Bearer {{token}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |
+      pm.test("Status code is 422", function () {
+          pm.response.to.have.status(422);
+      });

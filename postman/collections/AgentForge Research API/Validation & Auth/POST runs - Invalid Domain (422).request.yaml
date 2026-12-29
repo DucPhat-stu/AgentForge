@@ -1,0 +1,25 @@
+$kind: http-request
+name: POST runs - Invalid Domain (422)
+method: POST
+url: '{{baseUrl}}/runs'
+order: 7000
+description: Giá trị `domain` ngoài `law_vn`, `law_eu`, `law_compare`, `generic` -> mong đợi 422.
+headers:
+  - key: Content-Type
+    value: application/json
+  - key: Authorization
+    value: 'Bearer {{token}}'
+body:
+  type: json
+  content: |-
+    {
+      "prompt": "Kiểm thử domain sai",
+      "domain": "other"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |
+      pm.test("Status code is 422", function () {
+          pm.response.to.have.status(422);
+      });

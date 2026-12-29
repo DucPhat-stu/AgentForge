@@ -4,6 +4,7 @@
 
 # Local research data. Keep the package src/agentforge/vault/ visible.
 /vault/
+/.api-test-env/
 .env
 .env.*
 !.env.example

@@ -1,0 +1,9 @@
+$kind: collection
+name: AgentForge Research API
+description: |-
+  Bộ request kiểm thử API cục bộ cho AgentForge Research (Sprint 1).
+  Môi trường test riêng chạy tại `http://127.0.0.1:8001` với vault tách biệt (`.api-test-env/vault/`).
+  Lưu ý: OpenAPI/Swagger (`/docs`, `/openapi.json`) đã được tắt có chủ đích (`openapi_url=None`).
+variables:
+  - key: runId
+    value: ""

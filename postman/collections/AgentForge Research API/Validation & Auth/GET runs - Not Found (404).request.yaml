@@ -1,0 +1,20 @@
+$kind: http-request
+name: GET runs - Not Found (404)
+method: GET
+url: '{{baseUrl}}/runs/00000000-0000-0000-0000-000000000000'
+order: 4000
+description: Truy vấn UUID hợp lệ nhưng không tồn tại -> mong đợi 404.
+headers:
+  - key: Authorization
+    value: 'Bearer {{token}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |
+      pm.test("Status code is 404", function () {
+          pm.response.to.have.status(404);
+      });
+
+      pm.test("Detail mentions Run not found", function () {
+          pm.expect(pm.response.json().detail).to.eql("Run not found");
+      });

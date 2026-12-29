@@ -1,0 +1,21 @@
+$kind: http-request
+name: Health Check
+method: GET
+url: '{{baseUrl}}/health'
+order: 1000
+description: Kiểm tra trạng thái API, phiên bản ứng dụng và kết nối SQLite cục bộ. Không cần Bearer token.
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |
+      pm.test("Status code is 200", function () {
+          pm.response.to.have.status(200);
+      });
+
+      pm.test("Response matches Health schema", function () {
+          const data = pm.response.json();
+          pm.expect(data).to.have.property("status", "ok");
+          pm.expect(data).to.have.property("database", "ok");
+          pm.expect(data.version).to.be.a("string").and.not.empty;
+          pm.expect(data.models).to.be.an("array");
+      });

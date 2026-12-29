@@ -1,0 +1,25 @@
+$kind: http-request
+name: POST runs - Forbidden Field (422)
+method: POST
+url: '{{baseUrl}}/runs'
+order: 9000
+description: Trường lạ như `profile` bị từ chối vì model cấu hình `extra="forbid"` -> mong đợi 422.
+headers:
+  - key: Content-Type
+    value: application/json
+  - key: Authorization
+    value: 'Bearer {{token}}'
+body:
+  type: json
+  content: |-
+    {
+      "prompt": "Kiểm thử trường không được phép",
+      "profile": "paid"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |
+      pm.test("Status code is 422", function () {
+          pm.response.to.have.status(422);
+      });

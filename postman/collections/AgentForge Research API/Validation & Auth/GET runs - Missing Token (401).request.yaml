@@ -1,0 +1,13 @@
+$kind: http-request
+name: GET runs - Missing Token (401)
+method: GET
+url: '{{baseUrl}}/runs/00000000-0000-0000-0000-000000000000'
+order: 3000
+description: Truy vấn run không kèm Bearer token -> mong đợi 401.
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |
+      pm.test("Status code is 401", function () {
+          pm.response.to.have.status(401);
+      });

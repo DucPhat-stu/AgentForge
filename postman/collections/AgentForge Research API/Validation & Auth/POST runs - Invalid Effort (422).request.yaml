@@ -1,0 +1,25 @@
+$kind: http-request
+name: POST runs - Invalid Effort (422)
+method: POST
+url: '{{baseUrl}}/runs'
+order: 8000
+description: Giá trị `effort` ngoài `low`, `medium`, `high` -> mong đợi 422.
+headers:
+  - key: Content-Type
+    value: application/json
+  - key: Authorization
+    value: 'Bearer {{token}}'
+body:
+  type: json
+  content: |-
+    {
+      "prompt": "Kiểm thử effort sai",
+      "effort": "max"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |
+      pm.test("Status code is 422", function () {
+          pm.response.to.have.status(422);
+      });

@@ -1,0 +1,26 @@
+$kind: http-request
+name: POST runs - Missing Token (401)
+method: POST
+url: '{{baseUrl}}/runs'
+order: 1000
+description: Không gửi header Authorization -> mong đợi 401 kèm header WWW-Authenticate Bearer.
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "prompt": "Kiểm thử thiếu token"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |
+      pm.test("Status code is 401", function () {
+          pm.response.to.have.status(401);
+      });
+
+      pm.test("Includes WWW-Authenticate Bearer header", function () {
+          pm.expect(pm.response.headers.get("WWW-Authenticate")).to.eql("Bearer");
+      });

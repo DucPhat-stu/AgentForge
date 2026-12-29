@@ -1,0 +1,32 @@
+$kind: http-request
+name: Create Run (Default)
+method: POST
+url: '{{baseUrl}}/runs'
+order: 1000
+description: "Tạo một run mặc định (`effort: medium`, `domain: generic`) và tự động lưu `run_id` vào biến `runId`."
+headers:
+  - key: Content-Type
+    value: application/json
+  - key: Authorization
+    value: 'Bearer {{token}}'
+body:
+  type: json
+  content: |-
+    {
+      "prompt": "Tóm tắt quy định bảo vệ dữ liệu cá nhân tại Việt Nam"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |
+      pm.test("Status code is 202", function () {
+          pm.response.to.have.status(202);
+      });
+
+      pm.test("Returns queued run_id and saves to environment", function () {
+          const data = pm.response.json();
+          pm.expect(data.status).to.eql("queued");
+          pm.expect(data.run_id).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
+          pm.environment.set("runId", data.run_id);
+          pm.collectionVariables.set("runId", data.run_id);
+      });
