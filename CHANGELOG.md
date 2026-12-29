@@ -1,5 +1,12 @@
 # Nhật ký thay đổi
 
+## 2026-12-29 · Sprint 2 · Lập kế hoạch và duyệt nội bộ
+
+- Thêm `MockProvider` và engine chạy bước 1–4 khi server bật `AGENTFORGE_PROVIDER=mock`. Giữ luồng tạo run rỗng của S1 khi chưa chọn provider. Không phát sinh kết nối model, connector hay chi phí bên ngoài.
+- Ghi bốn artifact theo schema hiện có. Brief có tối đa ba câu hỏi, scope ưu tiên quy tắc G/L trước sở thích U. Router đọc `config/effort.yaml` và đặt tier, giới hạn lượt gọi cho từng bước. `low` dùng kế hoạch tự động.
+- Thêm cổng duyệt `POST /runs/{id}/approve` cho plan. Kiểm tra Bearer token, phiên bản tệp và trạng thái trong giao dịch SQLite. Cập nhật §4.5, §12, ADR-10 và [trạng thái sprint](docs/MultiAgent/codebase/sprint-status.md).
+- Nghiệm thu trên 30 test, coverage 97%. Đã thử cả ba mức effort qua Uvicorn, khởi động lại khi chờ duyệt, gửi hai yêu cầu duyệt đồng thời và thử từ chối riêng. Không có thay đổi schema SQLite hoặc phụ thuộc mới.
+
 ## 2026-12-29 · Sprint 0 · Thử nghiệm nguồn và model
 
 - Hoàn thành [bốn báo cáo và ADR-09](docs/decisions/ADR-09-sprint-0.md). Cập nhật §9, §11 và §18. Giữ nguyên contract và cấu hình chạy.
