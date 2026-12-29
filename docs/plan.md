@@ -51,13 +51,13 @@ Mục tiêu: **loại bỏ giả định chưa kiểm chứng**. Mỗi spike ghi
 **Acceptance:** tạo run rỗng qua API và CLI, thấy thư mục + bản ghi DB; `pytest` xanh.
 
 ### Sprint 2 — Bước 1–4 (brief, scope, plan, router)
-- [ ] S2.1 Agent `briefer`: tạo `brief.md`; tối đa 3 câu hỏi làm rõ.
-- [ ] S2.2 Rule loader 3 tầng (G/L/U) → hợp nhất vào `scope.md`; agent `scoper`.
-- [ ] S2.3 Agent `planner` → `plan.md`; cổng duyệt `POST /runs/{id}/approve`.
-- [ ] S2.4 Router thuần code: `effort.yaml` → `run.yaml` theo từng bước.
-- [ ] S2.5 Engine chạy bước 1–4 theo effort (đường tắt low/medium/high).
+- [x] S2.1 Agent `briefer` tạo `brief.md` với tối đa 3 câu hỏi làm rõ.
+- [x] S2.2 Agent `scoper` và bộ nạp quy tắc hợp nhất ba tầng G/L/U vào `scope.md`.
+- [x] S2.3 Agent `planner` tạo `plan.md`, cổng duyệt `POST /runs/{id}/approve`.
+- [x] S2.4 Router thuần code đọc `effort.yaml` và ghi `run.yaml` theo từng bước.
+- [x] S2.5 Engine chạy bước 1–4 theo effort (đường tắt low/medium/high).
 
-**Acceptance:** với `MockProvider`, từ prompt tạo được đủ 4 artifact hợp lệ theo schema; effort `low` bỏ bước 3; `high` chờ duyệt.
+**Acceptance** đạt ngày 29/12/2026 với `MockProvider`. Từ prompt tạo đủ 4 artifact hợp lệ theo schema. `low` bỏ gọi planner, dùng kế hoạch tự động. `high` chờ duyệt. Xem [cách chạy lại](MultiAgent/codebase/sprint-status.md#chạy-lại-sprint-2).
 
 ### Sprint 3 — Connector và bộ nhớ đệm nguồn
 - [ ] S3.1 `Connector` base + `SourceDoc` + cache `vault/sources/` (hash nội dung).

@@ -1,6 +1,7 @@
 """Local storage for the run artifacts (§4) and SQLite records (§7)."""
 
 import hashlib
+import os
 import re
 import sqlite3
 import time
@@ -42,16 +43,24 @@ class Brief(Markdown):
     domain: Domain
     language: Language
 
+    @staticmethod
+    def sections(body: str) -> dict[str, str]:
+        parts = re.split(r"^##[ \t]+(.+?)[ \t]*$", body, flags=re.MULTILINE)
+        sections = dict(zip(parts[1::2], (s.strip() for s in parts[2::2])))
+        if len(sections) != len(parts[1::2]):
+            raise ValueError("Duplicate brief heading")
+        return sections
+
     @field_validator("body")
     @classmethod
     def validate_sections(cls, body: str) -> str:
-        sections = re.split(r"^##[ \t]+(.+?)\s*$", body, flags=re.MULTILINE)
-        if sections[1::2] != [
+        sections = cls.sections(body)
+        if list(sections) != [
             "Ý định", "Thực thể/khái niệm chính", "Dàn ý đề xuất",
             "Câu hỏi làm rõ", "Giả định",
         ]:
             raise ValueError("Expected the five brief headings in §4.1")
-        questions = dict(zip(sections[1::2], sections[2::2]))["Câu hỏi làm rõ"]
+        questions = sections["Câu hỏi làm rõ"]
         items = re.findall(r"^\s*(?:[-*+]|\d+[.)])\s+", questions, re.MULTILINE)
         if max(questions.count("?"), len(items)) > 3:
             raise ValueError("A brief may contain at most three clarification questions")
@@ -127,6 +136,8 @@ def write_artifact(workspace: Path, artifact: Artifact) -> Path:
     try:
         with temp:
             temp.write(text.encode("utf-8"))
+            temp.flush()
+            os.fsync(temp.fileno())
         Path(temp.name).replace(path)
     finally:
         Path(temp.name).unlink(missing_ok=True)
@@ -176,6 +187,24 @@ class RunInfo(RunSummary):
     cost_usd: float
 
 
+class WaitingPlan(RunInfo):
+    pending_gate: Literal["plan"] = "plan"
+    payload_hash: str
+
+
+class PlanDecision(Model):
+    gate: Literal["plan"]
+    decision: Literal["approved", "rejected"]
+    payload_hash: str = Field(pattern="^[0-9a-f]{64}$")
+
+
+class ApprovalConflict(Exception):
+    """The run is not waiting for this version of the plan."""
+
+
+PlanningStatus = Literal["queued", "waiting_approval", "failed", "budget_exceeded"]
+
+
 class Health(Model):
     status: Literal["ok"] = "ok"
     version: str
@@ -184,9 +213,15 @@ class Health(Model):
 
 
 class Storage(Protocol):
+    vault: Path
+
     def health(self) -> Health: ...
     def create_run(self, request: CreateRun) -> RunSummary: ...
     def get_run(self, run_id: UUID) -> RunInfo | None: ...
+    def finish_planning(
+        self, run_id: UUID, status: PlanningStatus, steps: list[StepInfo],
+    ) -> RunSummary: ...
+    def decide_plan(self, run_id: UUID, decision: PlanDecision) -> RunSummary | None: ...
 
 
 class StorageError(Exception):
@@ -297,4 +332,50 @@ class SQLiteStorage:
                    WHERE run_id = ? ORDER BY rowid""", params,
             )
             steps = [StepInfo(**item) for item in rows]
-            return RunInfo(**row, steps=steps, cost_usd=sum(s.cost_usd for s in steps))
+            cost = sum(s.cost_usd for s in steps)
+            if row["status"] == "waiting_approval":
+                return WaitingPlan(**row, steps=steps, cost_usd=cost,
+                                   payload_hash=self._plan_hash(run_id))
+            return RunInfo(**row, steps=steps, cost_usd=cost)
+
+    def finish_planning(
+        self, run_id: UUID, status: PlanningStatus, steps: list[StepInfo],
+    ) -> RunSummary:
+        """Publish the planning steps and their resulting state together."""
+        with self._connect() as db:
+            updated = db.execute(
+                """UPDATE runs SET status=? WHERE id=? AND status='queued'
+                   AND NOT EXISTS (SELECT 1 FROM steps WHERE run_id=runs.id)""",
+                (status, str(run_id)),
+            )
+            if updated.rowcount != 1:
+                raise StorageError("Run already planned or missing")
+            db.executemany(
+                """INSERT INTO steps (id, run_id, name, model, tier, status, cost_usd, ended)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+                [(s.id, str(run_id), s.name, s.model, s.tier, s.status, s.cost_usd,
+                  datetime.now(timezone.utc).isoformat()) for s in steps],
+            )
+        return RunSummary(run_id=run_id, status=status)
+
+    def _plan_hash(self, run_id: UUID) -> str:
+        path = self.vault / "runs" / str(run_id) / Plan.filename
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+
+    def decide_plan(self, run_id: UUID, decision: PlanDecision) -> RunSummary | None:
+        with self._connect() as db:
+            # Serialize decisions across API workers, including after restart.
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute("SELECT status FROM runs WHERE id=?", (str(run_id),)).fetchone()
+            if row is None:
+                return None
+            if row["status"] != "waiting_approval":
+                raise ApprovalConflict
+            try:
+                if self._plan_hash(run_id) != decision.payload_hash:
+                    raise ApprovalConflict
+            except FileNotFoundError as exc:
+                raise ApprovalConflict from exc
+            status = "queued" if decision.decision == "approved" else "cancelled"
+            db.execute("UPDATE runs SET status=? WHERE id=?", (status, str(run_id)))
+        return RunSummary(run_id=run_id, status=status)
