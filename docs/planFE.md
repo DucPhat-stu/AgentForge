@@ -172,3 +172,9 @@ Trước khi chuyển từng feature FE từ `mock` sang `live`, cần đồng b
 | Bundle phình to do Mermaid / `.docx` / `.xlsx` | Trung bình | Dynamic `import()` theo route; đo `vite build` ở mỗi sprint |
 | Hiển thị nhầm hoặc sót `FABRICATED` trong `final.md` | Cao | Lọc cứng phía backend (bắt buộc) + defense-in-depth ở `OutputReader` + test tự động ở FE-4.5 |
 | Lộ `AGENTFORGE_TOKEN` hoặc API key cloud trên client | Cao | Chỉ giữ local token trong `sessionStorage`/memory, không bao giờ nhận API key cloud từ browser |
+
+---
+
+## 5. Nhật ký thay đổi frontend
+
+- **2026-12-29 · [Đặc tả 1.1](design.md)** — §2 quy định màu chữ phụ, tương phản và hiệu ứng mùa mặc định tắt. §7.1–§7.4 bổ sung i18n, tám trạng thái chung, xử lý thiếu nhãn và lọc Markdown. FE-9 cần đo CPU khi chạy cùng Ollama. Các tiêu chí này chờ triển khai và kiểm thử.
