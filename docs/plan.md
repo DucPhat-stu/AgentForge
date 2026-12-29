@@ -33,11 +33,11 @@ Mốc thời gian chưa đặt: ước lượng sau Sprint 0 khi biết độ kh
 ### Sprint 0 — Spike (xác minh trước khi xây)
 Mục tiêu: **loại bỏ giả định chưa kiểm chứng**. Mỗi spike ghi kết quả vào `docs/spikes/<tên>.md` với kết luận `GO` / `NO-GO` / `GO-có-điều-kiện`.
 
-- [ ] S0.1 EUR-Lex/Cellar: truy vấn SPARQL một văn bản (theo CELEX), tải toàn văn, trích xuất điều khoản (locator). Ghi giới hạn tốc độ, định dạng, ngôn ngữ.
-- [ ] S0.2 Semantic Scholar API: tìm bài theo chủ đề, lấy DOI, tóm tắt; ghi giới hạn và yêu cầu khóa.
-- [ ] S0.3 vbpl.vn: cách truy cập hợp pháp (API hay trang web), **đọc điều khoản sử dụng**, khả năng lấy điều/khoản và hiệu lực. Nếu NO-GO → `local_files` là đường chính.
-- [ ] S0.4 Baseline model trên máy mục tiêu: Ollama + 2–3 model nhỏ; đo RAM đỉnh, token/giây, chất lượng tiếng Việt trên 10 câu pháp lý mẫu.
-- [ ] S0.5 Chọn ngưỡng và quyết định: model mặc định cho `fast`/`smart`, ngưỡng quote match, danh sách connector v1.
+- [x] S0.1 EUR-Lex/Cellar: truy vấn SPARQL một văn bản (theo CELEX), tải toàn văn, trích xuất điều khoản (locator). Ghi giới hạn tốc độ, định dạng, ngôn ngữ. [GO-có-điều-kiện](spikes/eurlex.md).
+- [x] S0.2 Semantic Scholar API: tìm bài theo chủ đề, lấy DOI, tóm tắt; ghi giới hạn và yêu cầu khóa. [NO-GO không khóa](spikes/scholar.md) do 429, chưa lấy được kết quả thật.
+- [x] S0.3 vbpl.vn: cách truy cập hợp pháp (API hay trang web), **đọc điều khoản sử dụng**, khả năng lấy điều/khoản và hiệu lực. Nếu NO-GO → `local_files` là đường chính. [NO-GO](spikes/vbpl.md) do 403, đã đọc quy chế chung nhưng chưa xác minh điều khoản riêng.
+- [x] S0.4 Baseline model trên máy mục tiêu: Ollama + 2–3 model nhỏ; đo RAM đỉnh, token/giây, chất lượng tiếng Việt trên 10 câu pháp lý mẫu. [Kết quả ba model](spikes/ollama.md).
+- [x] S0.5 Chọn ngưỡng và quyết định: model mặc định cho `fast`/`smart`, ngưỡng quote match, danh sách connector v1. [ADR-09](decisions/ADR-09-sprint-0.md).
 
 **Acceptance:** 4 tệp spike + một tệp quyết định; cập nhật §11 và §9 của `core-docs.md`.
 

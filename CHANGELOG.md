@@ -1,5 +1,13 @@
 # Nhật ký thay đổi
 
+## 2026-12-29 · Sprint 0 · Thử nghiệm nguồn và model
+
+- Hoàn thành [bốn báo cáo và ADR-09](docs/decisions/ADR-09-sprint-0.md). Cập nhật §9, §11 và §18. Giữ nguyên contract và cấu hình chạy.
+- Tra CELEX `32016R0679` và kiểm tra Điều 5 khoản 1 điểm a trong hai bản XHTML từ Cellar. Chọn `local_files` làm đường chính cho Việt Nam. Hoãn Semantic Scholar không khóa (429) và truy cập tự động vbpl.vn (403, điều khoản riêng chưa xác minh).
+- So sánh ba model Ollama trên CPU với 10 câu tiếng Việt mỗi model. Chọn `qwen3:1.7b` cho cả hai tier khi tích hợp, có kiểm tra. Lần làm nóng GPU hết thời gian chờ.
+- Giữ ngưỡng quote match 95 theo §6.3. Ghi nhận các trường hợp sai thời hạn và đảo nghĩa vẫn vượt ngưỡng để kiểm tra ở S4.
+- Kiểm thử hồi quy đạt 21 test, coverage 98%. Uvicorn, HTTPX và CLI đã tạo, đọc chéo hai run trong vault tạm. SQLite đạt kiểm tra toàn vẹn và khóa ngoại.
+
 ## 2026-12-29 · Sprint 1 · Nền tảng cục bộ
 
 - Kiểm tra lại khung S1.1 và giữ lệnh `agentforge init-vault`. Hoàn tất S1.2–S1.5 theo §4, §7 và §12.

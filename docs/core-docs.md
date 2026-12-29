@@ -272,6 +272,8 @@ updated: ISO8601
 
 ## 9. Model, tier, effort
 
+**Quyết định S0, 29/12/2026.** Chọn `qwen3:1.7b` cho cả `fast` và `smart` khi tích hợp Ollama cục bộ lần đầu. [Đo trên CPU](spikes/ollama.md) đạt 7/10 câu giả định, 6,42 token/s và khoảng 1383 MiB RAM đỉnh cho Ollama. Chỉ dùng có kiểm tra, không tự xác minh nội dung. Đây là lựa chọn cho router, chưa bật provider hay thay đổi cấu hình chạy. Xem [ADR-09](decisions/ADR-09-sprint-0.md).
+
 - Agent chỉ biết `tier` (`fast`/`smart`); model cụ thể nằm ở `config/models.yaml` (đã có), gồm danh sách ưu tiên có fallback.
 - Profile: `free` (Ollama + free tier cloud), `hybrid`, `paid`. Thêm profile `free-local` (chỉ Ollama, không gọi cloud) để thỏa G-07.
 - **Tên model và giá thay đổi nhanh** → luôn kiểm tra tài liệu nhà cung cấp trước khi điền; không hard-code trong code.
@@ -323,10 +325,10 @@ class Connector(Protocol):
 
 | Connector | Nguồn | Trạng thái |
 |---|---|---|
-| `eurlex` | EUR-Lex / Cellar (SPARQL công khai) | **Cần spike xác minh** ở Sprint 0 |
-| `scholar` | Semantic Scholar API | **Cần spike xác minh** |
-| `vbpl` | CSDL quốc gia về văn bản pháp luật | **Cần spike: kiểm tra cách truy cập và điều khoản sử dụng** |
-| `local_files` | PDF/docx/md người dùng tự nạp | Làm chắc chắn; là phương án dự phòng cho `vbpl` |
+| `eurlex` | EUR-Lex / Cellar | [GO-có-điều-kiện](spikes/eurlex.md) · SPARQL theo CELEX và REST XHTML Anh/Pháp. Kiểm tra phiên bản, hiệu lực riêng. |
+| `scholar` | Semantic Scholar API | [NO-GO không khóa](spikes/scholar.md) · Ba lần HTTP 429, chưa xác nhận DOI và abstract từ kết quả tìm thật. |
+| `vbpl` | CSDL quốc gia về văn bản pháp luật | [NO-GO tự động](spikes/vbpl.md) · HTTP 403, chưa xác nhận điều khoản riêng và quyền truy cập máy. |
+| `local_files` | PDF/docx/md người dùng tự nạp | Đường chính cho Việt Nam và dự phòng cho EU. Triển khai ở S3.2. |
 
 Quy tắc: chưa có spike xác nhận thì **không** viết connector dựa trên giả định về endpoint. Ưu tiên HTTP trực tiếp; adapter MCP là tùy chọn ở v2.
 
@@ -421,3 +423,4 @@ Hướng đã nêu: app local, nền kem, bố cục lấy cảm hứng từ gia
 | ADR-06 | v1 chỉ luật VN–EU; IT ở v2 | Tập trung | **Giả định A1, chờ xác nhận** |
 | ADR-07 | API cục bộ tách khỏi UI | Sau này ra bản web dùng lại lõi | Chốt |
 | ADR-08 | Giao diện bàn sau | Theo yêu cầu người dùng | Chốt |
+| [ADR-09](decisions/ADR-09-sprint-0.md) | Chọn model thử nghiệm cục bộ và nguồn v1, giữ ngưỡng quote match 95 | Bốn spike S0 và phép thử sai số, phủ định | Chốt phạm vi S0 |
