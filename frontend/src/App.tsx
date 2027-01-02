@@ -1,5 +1,10 @@
 /// <reference types="vitest/importMeta" />
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { ApiError, liveClient, rememberToken, savedToken,
+  type CreateRun, type Decision, type Health, type Mode, type Run } from "./api/client";
+import { mockAdapter, readHistory, updateHistory, writeHistory } from "./api/mockAdapter";
+import { Composer, Icon, Inspector, RunDetail, RunHistory } from "./components/Workspace";
+import "./styles/workspace.css";
 import {
   Button,
   ClaimGuard,
@@ -110,7 +115,17 @@ function Landscape() {
   );
 }
 
-export function App() {
+function Brand({ locale }: { locale: Locale }) {
+  return <div className="af-brand af-display">
+    <svg width="33" height="34" viewBox="0 0 34 34" aria-hidden="true" fill="currentColor">
+      <path d="M1 8l14.8 6v17L1 24.5zm32 0-14.8 6v17L33 24.5zM5 5l12 5 12-5-12-4.8Z" />
+      <path d="M5 15l7 3m-7 2 7 3m17-8-7 3m7 2-7 3" stroke="var(--af-bg)" strokeWidth="1.5" />
+    </svg>
+    <span>{translate(locale, "app.title")}</span>
+  </div>;
+}
+
+function ComponentPreview() {
   const [theme, setTheme] = useState<SeasonTheme>("spring");
   const [locale, setLocale] = useState<Locale>("vi");
   const [motionEnabled, setMotionEnabled] = useState(false); // Default OFF (§2.4)
@@ -155,13 +170,7 @@ export function App() {
       <div className="af-content">
         <header className="af-header">
           <div className="af-wrap flex flex-wrap items-center justify-between gap-3">
-            <div className="af-brand af-display">
-              <svg width="33" height="34" viewBox="0 0 34 34" aria-hidden="true" fill="currentColor">
-                <path d="M1 8l14.8 6v17L1 24.5zm32 0-14.8 6v17L33 24.5zM5 5l12 5 12-5-12-4.8Z" />
-                <path d="M5 15l7 3m-7 2 7 3m17-8-7 3m7 2-7 3" stroke="var(--af-bg)" strokeWidth="1.5" />
-              </svg>
-              <span>{t("app.title")}</span>
-            </div>
+            <a href="/" aria-label={t("workspace.back")}><Brand locale={locale} /></a>
             <div className="af-tools">
               <Button variant="ghost" role="switch" aria-checked={motionEnabled}
                 aria-describedby={motionEnabled && !motionActive ? "motion-note" : undefined}
@@ -294,11 +303,411 @@ export function App() {
   );
 }
 
+type Side = "left" | "right";
+type LightTheme = Exclude<SeasonTheme, "dark">;
+const emptyDraft: Required<CreateRun> = { prompt: "", domain: "generic", effort: "medium" };
+const breakpoint = "(max-width: 1023px)";
+type Translator = (key: string) => string;
+
+function getLayout() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("af.panels") ?? "{}");
+    return { left: saved.left !== false, right: saved.right !== false };
+  } catch { return { left: true, right: true }; }
+}
+
+function usePanels() {
+  const [layout, setLayout] = useState(getLayout);
+  const [small, setSmall] = useState(() => window.matchMedia?.(breakpoint).matches ?? false);
+  const [sheet, setSheet] = useState<Side>();
+  useEffect(() => {
+    const query = window.matchMedia?.(breakpoint);
+    if (!query) return;
+    function resize(event: MediaQueryListEvent) { setSmall(event.matches); setSheet(undefined); }
+    query.addEventListener("change", resize);
+    return () => query.removeEventListener("change", resize);
+  }, []);
+  useEffect(() => {
+    try { localStorage.setItem("af.panels", JSON.stringify(layout)); }
+    catch { /* Keep the in-memory layout. */ }
+  }, [layout]);
+  const toggle = useCallback((side: Side) => {
+    if (small) setSheet((old) => old === side ? undefined : side);
+    else setLayout((old) => ({ ...old, [side]: !old[side] }));
+  }, [small]);
+  useEffect(() => {
+    function shortcut(e: KeyboardEvent) {
+      if (e.defaultPrevented || e.isComposing || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey
+        || !(e.target instanceof HTMLElement) || e.target.isContentEditable
+        || e.target.closest("input,textarea,select,.ws-connection")) return;
+      if (e.key === "[" || e.key === "]") {
+        e.preventDefault();
+        toggle(e.key === "[" ? "left" : "right");
+      }
+    }
+    window.addEventListener("keydown", shortcut);
+    return () => window.removeEventListener("keydown", shortcut);
+  }, [toggle]);
+  return { small, toggle, close: () => setSheet(undefined),
+    visible: (side: Side) => small ? sheet === side : layout[side] };
+}
+
+function Modal({ label, className, close, children }: {
+  label: string; className: string; close(): void; children: ReactNode;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = ref.current!;
+    dialog.showModal();
+    return () => dialog.close();
+  }, []);
+  return <dialog ref={ref} aria-label={label} className={className}
+    onCancel={(e) => { e.preventDefault(); close(); }}
+    onClick={(e) => {
+      if (e.target !== e.currentTarget) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) close();
+    }}>{children}</dialog>;
+}
+
+function Panel({ side, panels, t, children }: {
+  side: Side; panels: ReturnType<typeof usePanels>; t: Translator; children: ReactNode;
+}) {
+  const label = t(side === "left" ? "sidebar" : "inspect");
+  if (panels.small) return panels.visible(side) ?
+    <Modal className={"ws-sheet ws-" + side} close={panels.close} label={label}>
+      <Button variant="ghost" aria-label={t("close")} className="ws-close" onClick={panels.close}>
+        <Icon name="close" />
+      </Button>
+      {children}
+    </Modal> : null;
+  return <aside className={"ws-" + side} aria-label={label} hidden={!panels.visible(side)}>{children}</aside>;
+}
+
+function Connection({ t, configured, close, save, health, checking, denied }: {
+  t: Translator; configured: boolean; close(): void; save(value: string, persist: boolean): void;
+  health?: Health; checking: boolean; denied: boolean;
+}) {
+  return <Modal label={t("setup")} className="ws-connection af-surface" close={close}>
+    <div className="ws-line">
+      <h2>{t("setup")}</h2>
+      <Button variant="ghost" aria-label={t("close")} onClick={close}><Icon name="close" /></Button>
+    </div>
+    <p>{checking ? t("loading") : health ? t("ok") + " · v" + health.version : t("offline")} · {window.location.hostname}</p>
+    <p role={denied ? "alert" : "status"}>{t(denied ? "err401" : configured ? "configured" : "needsToken")}</p>
+    <form autoComplete="off" onSubmit={(e) => {
+      e.preventDefault();
+      const values = new FormData(e.currentTarget);
+      const value = String(values.get("local-token") ?? "").trim();
+      if (value) save(value, values.has("remember"));
+    }}>
+      <label>{t("access")}
+        <input name="local-token" type="password" required pattern=".*\S.*" autoComplete="off" spellCheck={false} />
+      </label>
+      <label><input name="remember" type="checkbox" defaultChecked={!!savedToken()} /> {t("remember")}</label>
+      <p>{t("privacy")}</p>
+      <div className="ws-line">
+        {configured && <Button variant="danger-quiet" onClick={() => save("", false)}>{t("forget")}</Button>}
+        <Button variant="primary" type="submit">{t("save")}</Button>
+      </div>
+    </form>
+  </Modal>;
+}
+
+function TopBar({ t, locale, language, panels, mode, switchMode, busy, health, checking, connect,
+  run, season, setSeason, dark, toggleDark, motion, toggleMotion, paused }: {
+  t: Translator; locale: Locale; language(): void; panels: ReturnType<typeof usePanels>;
+  mode: Mode; switchMode(next: Mode): void; busy: boolean; health?: Health; checking: boolean; connect(): void;
+  run?: Run; season: LightTheme; setSeason(next: LightTheme): void; dark: boolean; toggleDark(): void;
+  motion: boolean; toggleMotion(): void; paused: boolean;
+}) {
+  const label = (key: string) => translate(locale, key);
+  const model = run?.steps.find((step) => step.model)?.model;
+  function panelButton(side: Side) {
+    const name = t(side === "left" ? "toggleLeft" : "toggleRight");
+    const shortcut = side === "left" ? "[" : "]";
+    return <Button variant="ghost" className={"ws-toggle-" + side} aria-label={name} title={name + "  " + shortcut}
+      aria-expanded={panels.visible(side)} aria-keyshortcuts={shortcut} onClick={() => panels.toggle(side)}>
+      <Icon name={side} size={19} />
+    </Button>;
+  }
+  const state = checking ? "loading" : health ? "ok" : "offline";
+  return <header className="ws-top">
+    {panelButton("left")}
+    <Brand locale={locale} />
+    <div className="ws-source">
+      <SegmentedControl<Mode> ariaLabel={t("mode")} value={mode}
+        options={[{ value: "mock", label: t("mock") }, { value: "live", label: t("live") }]}
+        onChange={(value) => { if (!busy && mode !== value) switchMode(value); }} />
+      <Button variant="ghost" disabled={busy} className="ws-online" onClick={connect}
+        title={t("setup") + " · " + window.location.hostname} aria-label={t("setup") + " · " + t(state)}>
+        <i data-status={state} />
+        <span>{mode === "mock" ? t("local") : t(state)}</span>
+      </Button>
+    </div>
+    <div className="ws-hardware" title={t("unavailable")}>
+      <Icon name="chip" size={16} />
+      <span className="ws-health-text">{mode === "live" ? t(state) : t("local")}</span>
+      <span>{t("profile")} {run?.profile ?? "—"}</span><span>{t("model")} {model ?? "—"}</span><span>{t("ram")} —</span>
+    </div>
+    <div className="ws-appearance">
+      <label className="ws-season" title={t("theme")}>
+        <SeasonIcon season={season} />
+        <span>{label("theme." + season)}</span><Icon name="down" size={13} />
+        <select aria-label={t("theme")} value={season} onChange={(e) => setSeason(e.target.value as LightTheme)}>
+          {seasons.filter((s) => s !== "dark").map((s) => <option key={s} value={s}>{label("theme." + s)}</option>)}
+        </select>
+      </label>
+      <Button role="switch" aria-checked={motion} variant="ghost" aria-label={label("motion.label")}
+        title={paused ? t("motionPaused") : label("motion.label")} onClick={toggleMotion}><Icon name="wind" /></Button>
+      <Button role="switch" aria-checked={dark} variant="ghost" aria-label={t("dark")} title={t("dark")}
+        onClick={toggleDark}><SeasonIcon season={dark ? "summer" : "dark"} /></Button>
+      <Button variant="ghost" aria-label={label("lang.label")} title={label("lang.label")}
+        onClick={language}>{locale.toUpperCase()}</Button>
+    </div>
+    {panelButton("right")}
+  </header>;
+}
+
+function AppShell({ mode, switchMode, token, setToken, locale, language, season, selectSeason,
+  dark, toggleDark, motion, toggleMotion }: {
+  mode: Mode; switchMode(value: Mode): void; token: string; setToken(value: string): void;
+  locale: Locale; language(): void; season: LightTheme; selectSeason(value: LightTheme): void;
+  dark: boolean; toggleDark(): void; motion: boolean; toggleMotion(): void;
+}) {
+  const [history, setHistory] = useState(() => readHistory(mode));
+  const [mock] = useState(() => mode === "mock" ? mockAdapter(history) : undefined);
+  const api = useMemo(() => mock ?? liveClient(token), [mock, token]);
+  const [draft, setDraft] = useState(emptyDraft);
+  const [run, setRun] = useState<Run>();
+  const [health, setHealth] = useState<Health>();
+  const [checking, setChecking] = useState(true);
+  const [check, setCheck] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [storageError, setStorageError] = useState(false);
+  const [settings, setSettings] = useState(!mock && !token);
+  const [active, setActive] = useState(false);
+  const panels = usePanels();
+  const t = (key: string) => {
+    const path = "workspace." + key;
+    const text = translate(locale, path);
+    return text === path ? key : text;
+  };
+  const selected = history.find((item) => item.run_id === run?.run_id);
+  const blocked = !mock && !token;
+
+  useEffect(() => {
+    if (!writeHistory(mode, history)) setStorageError(true);
+  }, [mode, history]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setChecking(true);
+    const probe = async () => {
+      try {
+        const info = await api.health(controller.signal);
+        if (!controller.signal.aborted) setHealth(info);
+      } catch {
+        if (!controller.signal.aborted) setHealth(undefined);
+      } finally {
+        if (!controller.signal.aborted) setChecking(false);
+      }
+    };
+    void probe();
+    const interval = !mock ? window.setInterval(probe, 60_000) : undefined;
+    return () => { controller.abort(); clearInterval(interval); };
+  }, [api, check, mock]);
+
+  function connect() {
+    if (busy) return;
+    panels.close();
+    if (mock) switchMode("live");
+    else setSettings(true);
+  }
+
+  function save(value: string, remember: boolean) {
+    if (!rememberToken(value, remember)) setStorageError(true);
+    setToken(value);
+    setSettings(false);
+    setRun(undefined);
+    setError("");
+    setCheck((n) => n + 1);
+  }
+
+  // Always re-read the authoritative status after creating or deciding a run.
+  async function perform(action: "create" | "read" | Decision, id = "") {
+    if (busy || (action === "create" && !draft.prompt.trim())) return;
+    panels.close();
+    if (blocked) { connect(); return; }
+    setBusy(true);
+    setError("");
+    let created = false;
+    try {
+      if (action === "create") {
+        const summary = await api.createRun(draft);
+        created = true;
+        id = summary.run_id;
+        const item = { ...summary, domain: draft.domain, effort: draft.effort,
+          created: new Date().toISOString(), starred: false };
+        setHistory((prev) => updateHistory(prev, item));
+        setDraft(emptyDraft);
+      } else if (action !== "read") {
+        if (!run?.payload_hash || run.pending_gate !== "plan") return;
+        id = run.run_id;
+        await api.approve(id, action, run.payload_hash);
+      }
+      const details = await api.getRun(id);
+      setHistory((prev) => updateHistory(prev, details));
+      setRun(details);
+    } catch (reason) {
+      const code = reason instanceof ApiError ? reason.status : 0;
+      if (code === 401) setSettings(true);
+      if (code === 0) setHealth(undefined);
+      if (code === 409 || action === "approved" || action === "rejected") setRun(undefined);
+      setError(created ? "found" : "err" + ([401, 404, 409, 422, 502, 503].includes(code) ? code : 0));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const theme = dark ? "dark" : season;
+  const running = busy || run?.status === "queued";
+  const editing = !run && draft.prompt.length > 0;
+  return <div className="af-shell ws-shell" data-theme={theme} data-motion-active={active}>
+    <SeasonalCanvas theme={theme} enabled={motion} isRunActive={health ? running : null}
+      isEditing={editing} onActiveChange={setActive} />
+    <div className="af-content ws-layout">
+      <TopBar {...{ t, locale, language, panels, mode, switchMode, busy, health, checking, connect,
+        run, season, dark, toggleDark, motion, toggleMotion }} setSeason={selectSeason} paused={motion && !active} />
+      <div className="ws-legal"><Icon name="shield" size={14} /><DisclaimerBar locale={locale} /></div>
+      <div className="ws-body">
+        <Panel side="left" panels={panels} t={t}>
+          <RunHistory {...{ t, busy, locale, mode, connect }} items={history} selected={run?.run_id}
+            open={(id) => void perform("read", id)}
+            create={() => {
+              panels.close(); setRun(undefined); setError(""); setDraft(emptyDraft);
+              requestAnimationFrame(() => document.querySelector("textarea")?.focus());
+            }}
+            star={(id) => setHistory((prev) => prev.map((row) =>
+              row.run_id === id ? { ...row, starred: !row.starred } : row))} />
+        </Panel>
+        <main className="ws-main" aria-busy={busy}>
+          {(error || storageError || blocked) && <div className="ws-alert" role="alert">
+            <span>{t(error || (storageError ? "cacheError" : "needsToken"))}</span>
+            {!mock && <Button onClick={connect}>{t("setup")}</Button>}
+          </div>}
+          {run && selected
+            ? <RunDetail {...{ t, run, mock, busy, locale }} item={selected} key={run.run_id}
+                refresh={() => void perform("read", run.run_id)} decide={(value) => void perform(value)} />
+            : <Composer {...{ t, draft, busy }} change={setDraft} submit={() => void perform("create")}><Landscape /></Composer>}
+        </main>
+        <Panel side="right" panels={panels} t={t}>
+          <Inspector {...{ t, busy, draft, run, mock, health, mode }} refresh={() => setCheck((n) => n + 1)} />
+        </Panel>
+      </div>
+      {settings && <Connection {...{ t, save, health, checking }} configured={!!token}
+        denied={error === "err401"} close={() => setSettings(false)} />}
+    </div>
+  </div>;
+}
+
+function ResearchApp() {
+  const [token, setToken] = useState(savedToken);
+  const [mode, switchMode] = useState<Mode>(token ? "live" : "mock");
+  const [locale, setLocale] = useState<Locale>("vi");
+  const [season, setSeason] = useState<LightTheme>("spring");
+  const [dark, setDark] = useState(false);
+  const [motion, setMotion] = useState(false);
+  useEffect(() => syncDocumentLang(locale), [locale]);
+  return <AppShell key={mode} {...{ token, setToken, mode, switchMode, locale, season, dark, motion }}
+    language={() => setLocale(locale === "vi" ? "en" : "vi")}
+    selectSeason={(value) => { setSeason(value); setDark(false); }}
+    toggleDark={() => setDark(!dark)} toggleMotion={() => setMotion(!motion)} />;
+}
+
+export function App() {
+  return window.location.pathname === "/components" ? <ComponentPreview /> : <ResearchApp />;
+}
+
 if (import.meta.vitest) {
   const { fireEvent, render, screen, within } = await import("@testing-library/react");
+  const { enDict, viDict, flattenKeys } = await import("./i18n");
+  afterEach(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+    document.documentElement.lang = "vi";
+  });
+
+  it("keeps Vietnamese and English workspace keys and substitutions aligned", () => {
+    expect(flattenKeys(viDict)).toEqual(flattenKeys(enDict));
+    for (const key of flattenKeys(viDict)) {
+      const placeholders = (lang: Locale) => translate(lang, key).match(/\{\w+\}/g)?.sort() ?? [];
+      expect(placeholders("vi")).toEqual(placeholders("en"));
+    }
+  });
+
+  it("keeps each panel independent, remembers the layout and ignores shortcuts while typing", async () => {
+    const { unmount } = render(<App />);
+    await screen.findByLabelText(/Thiết lập kết nối · Đã kết nối/);
+    fireEvent.keyDown(screen.getByRole("textbox"), { key: "[" });
+    expect(screen.getAllByRole("complementary")).toHaveLength(2);
+    fireEvent.keyDown(document.body, { key: "[" });
+    expect(screen.getByRole("complementary")).toHaveAccessibleName("Chi tiết lần chạy");
+    fireEvent.keyDown(document.body, { key: "]" });
+    expect(screen.queryByRole("complementary")).toBeNull();
+    unmount();
+    render(<App />);
+    await screen.findByLabelText(/Thiết lập kết nối · Đã kết nối/);
+    expect(screen.queryByRole("complementary")).toBeNull();
+    fireEvent.keyDown(document.body, { key: "[" });
+    expect(screen.getByRole("complementary")).toHaveAccessibleName("Lịch sử lần chạy");
+  });
+
+  it("creates and reopens a mock run without network requests or storing raw input", async () => {
+    const fetcher = vi.fn();
+    vi.stubGlobal("fetch", fetcher);
+    const view = render(<App />);
+    const input = screen.getByRole("textbox");
+    fireEvent.keyDown(input, { key: "Enter", ctrlKey: true });
+    expect(await screen.findByRole("alert")).toHaveTextContent("Hãy nhập câu hỏi");
+    const value = crypto.randomUUID();
+    fireEvent.change(input, { target: { value } });
+    fireEvent.keyDown(input, { key: "Enter", ctrlKey: true });
+    await screen.findByRole("article");
+    const id = readHistory("mock")[0].run_id;
+    expect(screen.getByText(id)).toBeInTheDocument();
+    expect(JSON.stringify(localStorage).includes(value)).toBe(false);
+    view.unmount();
+    render(<App />);
+    fireEvent.click(screen.getByText(new RegExp(id.slice(0, 8))));
+    expect(await screen.findByText(id)).toBeInTheDocument();
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it("re-reads live S2 after creation and never mixes in sample history", async () => {
+    rememberToken(crypto.randomUUID(), true);
+    const id = crypto.randomUUID();
+    const summary = { run_id: id, status: "queued" };
+    const fetcher = vi.fn()
+      .mockResolvedValueOnce(Response.json({ status: "ok", version: "test", database: "ok", models: [] }))
+      .mockResolvedValueOnce(Response.json(summary, { status: 202 }))
+      .mockResolvedValueOnce(Response.json({ ...summary, profile: "free", created: new Date(),
+        domain: "generic", effort: "medium", steps: [], cost_usd: 0 }));
+    vi.stubGlobal("fetch", fetcher);
+    render(<App />);
+    await screen.findByText("Đã kết nối · vtest");
+    expect(screen.getByText("Chưa có lần chạy nào.")).toBeInTheDocument();
+    const input = screen.getByRole("textbox");
+    fireEvent.change(input, { target: { value: crypto.randomUUID() } });
+    fireEvent.keyDown(input, { key: "Enter", metaKey: true });
+    expect(await screen.findByText(id)).toBeInTheDocument();
+    expect(readHistory("live").map((item) => item.run_id)).toEqual([id]);
+    expect(fetcher.mock.calls.map(([url]) => url)).toEqual(["/api/health", "/api/runs", "/api/runs/" + id]);
+  });
 
   it("starts static in spring and switches palettes without starting the canvas", () => {
-    const { container } = render(<App />);
+    const { container } = render(<ComponentPreview />);
     const shell = container.firstElementChild;
     expect(shell).toHaveAttribute("data-theme", "spring");
     expect(screen.getByRole("switch")).not.toBeChecked();
@@ -315,7 +724,7 @@ if (import.meta.vitest) {
   });
 
   it("moves the keyboard focus and the selected thumb together", () => {
-    render(<App />);
+    render(<ComponentPreview />);
     const group = screen.getByRole("radiogroup", { name: "Mùa & Chế độ đọc" });
     const [spring, summer, , , dark] = within(group).getAllByRole("radio");
     spring.focus();
@@ -331,7 +740,7 @@ if (import.meta.vitest) {
   });
 
   it("links the visible panel to the focused tab and skips disabled actions", () => {
-    render(<App />);
+    render(<ComponentPreview />);
     const [first, second, last] = screen.getAllByRole("tab");
     const disabled = screen.getByRole("button", { name: "Đã khóa" });
     first.focus();

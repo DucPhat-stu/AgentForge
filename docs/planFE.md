@@ -74,11 +74,11 @@ frontend/
 **Acceptance:** Chuyển 4 mùa mượt trên nền kem sáng; nút đúng tỷ lệ `32px / 7px`; bật `reduced-motion` thì canvas dừng vẽ hoàn toàn.
 
 ### FE-1 — AppShell 3 cột thu gọn, Kết nối API S2 & Lịch sử chạy
-- [ ] **FE-1.1** Dựng `AppShell` 3 vùng thu gọn độc lập (phím tắt `[` / `]`), responsive sheet dưới `1024px`.
-- [ ] **FE-1.2** Dựng `TopBar` (mùa, profile/model/RAM badge, toggle animation & sáng/tối) + `DisclaimerBar` luôn hiện cạnh vùng đầu ra (L-07).
-- [ ] **FE-1.3** Xây `api/client.ts` (Bearer token giữ trong `sessionStorage`/memory, không log token) kết nối **live S2**: `GET /health`, `POST /runs`, `GET /runs/{id}`, `POST /runs/{id}/approve`.
-- [ ] **FE-1.4** Xây `api/mockAdapter.ts` cho các endpoint S3–S7 theo đúng schema `core-docs.md` (§4, §6, §12) + công tắc `live / mock` rõ ràng trên UI.
-- [ ] **FE-1.5** Xây sidebar **Lịch sử lần chạy** (tìm kiếm, lọc domain/effort/status, gắn sao `starred`, lưu mock local cho tới khi backend có `GET /runs`).
+- [x] **FE-1.1** Dựng `AppShell` 3 vùng thu gọn độc lập (phím tắt `[` / `]`), responsive sheet dưới `1024px`.
+- [x] **FE-1.2** Dựng `TopBar` (mùa, profile/model/RAM badge, toggle animation & sáng/tối) + `DisclaimerBar` luôn hiện cạnh vùng đầu ra (L-07).
+- [x] **FE-1.3** Xây `api/client.ts` (Bearer token giữ trong `sessionStorage`/memory, không log token) kết nối **live S2**: `GET /health`, `POST /runs`, `GET /runs/{id}`, `POST /runs/{id}/approve`.
+- [x] **FE-1.4** Xây `api/mockAdapter.ts` cho các endpoint S3–S7 theo đúng schema `core-docs.md` (§4, §6, §12) + công tắc `live / mock` rõ ràng trên UI.
+- [x] **FE-1.5** Xây sidebar **Lịch sử lần chạy** (tìm kiếm, lọc domain/effort/status, gắn sao `starred`, lưu mock local cho tới khi backend có `GET /runs`).
 
 **Acceptance:** Kết nối thật vào Uvicorn S2 (`AGENTFORGE_PROVIDER=mock`), nhập token local, thấy trạng thái `GET /health`, tạo run và đọc lại bằng `GET /runs/{id}`.
 
@@ -176,6 +176,11 @@ Trước khi chuyển từng feature FE từ `mock` sang `live`, cần đồng b
 ---
 
 ## 5. Nhật ký thay đổi frontend
+
+- **2027-01-02 · FE-1** — Hoàn thành 5 task trong 8 tệp. Trang chính có ba vùng, lưu trạng thái hai bên và chuyển sang bảng trượt dưới 1024 px. Trang mẫu FE-0 ở `/components`. Thanh trên giữ công tắc Live/Mock, mùa, chế độ đọc, hiệu ứng và L-07. Hồ sơ và mô hình lấy từ lần chạy. Dấu “—” chỉ thông tin chưa có, gồm RAM trên S2.
+  - Live dùng bốn route S2 qua proxy. Token mặc định ở bộ nhớ, chỉ lưu trong `sessionStorage` khi chọn ghi nhớ. Kiểm tra SHA-256 trên byte gốc của `plan.md` do người dùng chọn trước khi duyệt. Lịch sử và sao lưu riêng theo chế độ trên trình duyệt, không lưu câu hỏi hay token vào `localStorage`.
+  - Mock dùng dữ liệu cục bộ cho tệp, kiểm duyệt, tiến độ, tìm kiếm kho, lịch và chi phí. Các chức năng S3–S7 chờ backend công bố đầy đủ định dạng phản hồi. Giữ nguyên contract và các phụ thuộc ở §3.
+  - Lint, TypeScript và build đạt. Vitest đạt 23/23, pytest đạt 30/30. Chromium kiểm tra hai ngôn ngữ, bốn mùa, Dark Reading, giảm chuyển động, phím tắt, lịch sử và bố cục 320–1350 px. Uvicorn với MockProvider trả 200 khi kiểm tra dịch vụ, 401 khi sai token, 202 khi tạo, 200 khi đọc và duyệt. Giao diện chặn tệp sai phiên bản.
 
 - **2027-01-02 · FE-0** — Hoàn thành 5 task trên nền dự án Vite có sẵn. Trang mẫu cho phép đổi bốn mùa và Dark Reading, thử bộ điều khiển bằng bàn phím và xem năm nhãn xác minh. Dùng Cambria cho tiêu đề vì Georgia hiển thị lệch dấu tiếng Việt trên Windows. Hiệu ứng mặc định tắt, tối đa 20 hạt. Các nút trên trang mẫu chỉ minh họa thao tác. FE-1 sẽ kết nối luồng chạy thật.
   - Lint, TypeScript và build đạt. Vitest đạt 12/12, pytest đạt 30/30. Các test đặt cạnh component bằng `import.meta.vitest` và được loại khỏi bản build.
