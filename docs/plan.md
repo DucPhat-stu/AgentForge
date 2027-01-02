@@ -75,13 +75,17 @@ Mục tiêu: **loại bỏ giả định chưa kiểm chứng**. Mỗi spike ghi
 **Câu hỏi mở** · Cần spike riêng để xác định bản hợp nhất và hiệu lực tại ngày yêu cầu. Điều kiện mở lại hai nguồn NO-GO được ghi trong S0.2 và S0.3.
 
 ### Sprint 4 — Bộ kiểm duyệt (verifier)
-- [ ] S4.1 `quote_match` (§6.3) + test với cặp đúng/sai/gần đúng.
-- [ ] S4.2 Kiểm tồn tại nguồn và locator (tầng 1–2).
-- [ ] S4.3 Gán nhãn (§6.2) và quy tắc loại `FABRICATED`.
-- [ ] S4.4 `support_check` tầng 3 bằng LLM (có thể tắt theo effort).
-- [ ] S4.5 Sinh `verification.md` + `final.md` (đầu ra chỉ chứa nhận định đã gắn nhãn).
+- [x] S4.1 `quote_match` (§6.3) với ngưỡng 95, kiểm tra số, phủ định và phần nối thêm.
+- [x] S4.2 Tìm và tải đúng nguồn qua connector. Chỉ so khớp trong phạm vi locator đã dẫn.
+- [x] S4.3 Gán năm nhãn (§6.2). Loại `FABRICATED` cả khi quote sai nhưng locator có thật.
+- [x] S4.4 `support_check` tầng 3 qua Ollama cục bộ theo S0.4. Lấy mẫu theo `config/effort.yaml`. Tầng 1–2 luôn chạy.
+- [x] S4.5 Ghi `verification.md` trước `final.md`. Chỉ đưa nhận định đã gắn nhãn và qua bộ lọc vào bản giao.
 
 **Acceptance:** bộ test **cài sẵn trích dẫn bịa** (nguồn không tồn tại, quote sai, điều luật không có) → 100% bị phát hiện và loại; không có bịa lọt vào `final.md`.
+
+**Nghiệm thu 02/01/2027** · [Bộ test Verifier](../tests/integration/test_verifier.py) loại đủ 10/10 ca bịa ở từng mức `low`, `medium`, `high`. Toàn bộ 76 test đạt. Uvicorn đã tạo và duyệt run bằng MockProvider. Gọi `verify_and_write` trực tiếp trên thư mục run đó đã loại 7/7 ca bịa và giữ 2/2 nhận định hợp lệ. Đã thử adapter Ollama với HTTP giả lập trên loopback, chưa đánh giá model thật.
+
+**Còn mở** · Nối Verifier vào luồng thực thi tự động ở S5.5. Đo chất lượng tầng 3 trên golden set khi có model cục bộ và dữ liệu đã kiểm chứng.
 
 ### Sprint 5 — Thực thi (bước 6) và vòng sửa lỗi
 - [ ] S5.1 Agent `retriever`: từ plan → gọi connector → `sources.json`.

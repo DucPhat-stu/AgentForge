@@ -1,5 +1,13 @@
 # Nhật ký thay đổi
 
+## 2027-01-02 · Sprint 4 · Kiểm duyệt trích dẫn
+
+- Thêm `verify_and_write` trong `agentforge.verify.report`. Verifier đối chiếu định danh với connector, dùng một bản nguồn cho mỗi lượt kiểm tra và giới hạn đối chiếu trong locator đã dẫn. Ghi báo cáo có nhãn, nguồn, vị trí, ghi chú, ID quy tắc và tổng hợp trước khi ghi bản giao.
+- Làm rõ §6.2–6.3. Quote sai tại locator có thật vẫn là `FABRICATED` và bị loại khỏi `final.md`. Báo cáo giữ nhận định bị loại. Log chỉ ghi số thứ tự và ID quy tắc. Lỗi truy cập tạm thời mang nhãn `UNVERIFIED` kèm cảnh báo.
+- Thêm RapidFuzz để lấy điểm và vùng khớp gần đúng ở ngưỡng 95. Kiểm tra riêng số, phủ định và nội dung nối thêm theo quyết định Sprint 4.
+- Tầng 3 dùng `OllamaProvider` với URL loopback và model do bên gọi cấu hình theo [S0.4](docs/spikes/ollama.md). Khi không có provider, không lấy mẫu hoặc model không kết luận được, nhận định cần tầng 3 giữ nhãn `UNVERIFIED`.
+- 76 test đạt, coverage toàn dự án 97% ở lần chạy cuối. Loại đủ 10 ca bịa ở cả ba mức effort. Đã thử Uvicorn, API run và Verifier trên cùng vault tạm với MockProvider. Giữ nguyên API HTTP và schema SQLite.
+
 ## 2026-12-29 · Sprint 3 · Connector và bộ nhớ đệm nguồn
 
 - Triển khai giao diện Python theo §11. `SourceCache` giữ bản gốc tại `vault/sources/<sha256>`, lưu xuất xứ và thời điểm lấy trong `refs/`, kiểm tra hash trước khi dựng lại locator từ cache. Mỗi locator trỏ tới `text[start:end]`. Nhãn trùng hoặc rỗng không dùng để xác nhận trích dẫn.

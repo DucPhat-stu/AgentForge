@@ -203,14 +203,16 @@ Lưu ở `vault/profile/style.md`: văn phong, định dạng, kiểu trích d�
 | `VERIFIED_SOURCE` | Qua tầng 1, diễn giải, tầng 3 đạt | Hiển thị bình thường |
 | `UNVERIFIED` | Không truy xuất/kiểm được | Hiển thị **kèm cảnh báo** |
 | `UNSUPPORTED` | Nguồn có thật nhưng tầng 3 cho là không ủng hộ | Hiển thị cảnh báo, ưu tiên sửa ở vòng revise |
-| `FABRICATED` | Nguồn không tồn tại, hoặc quote không có trong nguồn | **Loại khỏi đầu ra**, ghi log |
+| `FABRICATED` | Không tìm thấy nguồn, locator không tồn tại hoặc quote không khớp tại locator đã dẫn | **Loại khỏi `final.md`**, giữ trong báo cáo và ghi log |
 
 ### 6.3 Thuật toán quote match
-1. Chuẩn hóa cả hai chuỗi: Unicode NFC, `casefold`, gộp khoảng trắng, chuẩn hóa dấu nháy/gạch ngang. **Giữ dấu tiếng Việt.**
-2. Nếu quote là chuỗi con của nguồn → `PASS`.
-3. Nếu không: `rapidfuzz.fuzz.partial_ratio ≥ 95` → `PASS` kèm ghi chú "khớp gần đúng".
-4. Ngược lại → `FAIL` → `FABRICATED` (nếu locator cũng không có) hoặc `UNSUPPORTED`.
-Ngưỡng 95 là mặc định, chỉnh trong cấu hình sau khi đo trên golden set.
+1. Chỉ xét văn bản tại locator đã dẫn. Chuẩn hóa quote và đoạn nguồn bằng Unicode NFC, `casefold`, gộp khoảng trắng, chuẩn hóa dấu nháy và gạch ngang. **Giữ dấu tiếng Việt.** Hai chuỗi phải có nội dung.
+2. Tìm chuỗi con nguyên văn. Nếu có nhiều vị trí khớp, cần ít nhất một vị trí vượt qua kiểm tra ở bước 4.
+3. Nếu không có chuỗi con, dùng `rapidfuzz.fuzz.partial_ratio_alignment` để lấy điểm `partial_ratio` và phạm vi khớp. Cần đạt ít nhất **95/100**. Khi đạt cả bước 4, ghi “khớp gần đúng”.
+4. Loại trường hợp đổi hoặc cắt số, thêm/bỏ phủ định trong đoạn khớp hay bỏ phủ định ngay trước câu trích. Chặn phần nối thêm bằng cách yêu cầu vùng khớp bao trọn quote. Với khớp gần đúng, đối chiếu cả số từ và độ tương đồng từng câu để một đoạn dài khớp không che khuất câu bịa ngắn.
+5. Quote không đạt là `FABRICATED`, **kể cả khi locator có thật**. Tầng 3 không được đổi kết quả này. `UNSUPPORTED` chỉ dùng khi model đánh giá nguồn không ủng hộ nhận định. Nếu lỗi truy cập khiến không thể kiểm chứng, dùng `UNVERIFIED` kèm cảnh báo.
+
+**Quyết định Sprint 4 ngày 02/01/2027** · Giữ ngưỡng 95 của [ADR-09](decisions/ADR-09-sprint-0.md) và bổ sung bước 4 theo quyết định của chủ dự án. Trong phép thử 12 cặp sai và 6 cặp hợp lệ, số cặp sai được cho qua giảm từ 11 xuống 0, không loại nhầm cặp hợp lệ nào. Đây là bộ thử nhỏ, chưa đo độ chính xác trên golden set đầy đủ. So khớp chữ không xác nhận hiệu lực hoặc tính đúng đắn của suy luận.
 
 ### 6.4 Báo cáo `verification.md`
 Bảng: nhận định, nhãn, nguồn, locator, ghi chú, rule vi phạm (ID). Kèm tổng hợp: số nhận định theo nhãn, số nguồn bị loại.
