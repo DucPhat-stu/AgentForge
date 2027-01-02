@@ -1,0 +1,106 @@
+{
+  "app": {
+    "title": "AgentForge Research",
+    "subtitle": "FE-0 Design System · Theme A (Editorial Academic)",
+    "disclaimer": "Research assistance only, not legal advice.",
+    "localOnly": "Local-first · 127.0.0.1:8000"
+  },
+  "theme": {
+    "label": "Season & Reading Mode",
+    "spring": "Spring",
+    "summer": "Summer",
+    "autumn": "Autumn",
+    "winter": "Winter",
+    "dark": "Dark Reading"
+  },
+  "motion": {
+    "label": "Seasonal effects",
+    "off": "Off",
+    "on": "On",
+    "pausedReduced": "Disabled by OS reduced-motion setting",
+    "pausedRunActive": "Paused while a run is actively processing",
+    "pausedHidden": "Paused while the tab is hidden",
+    "pausedUnknown": "Keeping static background while connection state is unknown",
+    "runIdle": "Simulate: idle",
+    "runActive": "Simulate: running",
+    "runUnknown": "Simulate: unknown"
+  },
+  "lang": {
+    "label": "Language",
+    "vi": "Tiếng Việt",
+    "en": "English"
+  },
+  "buttons": {
+    "sectionTitle": "Buttons & Controls (Unslopped Precision Kit)",
+    "primary": "Run research",
+    "secondary": "Compare source",
+    "ghost": "View plan",
+    "dangerQuiet": "Reject",
+    "disabled": "Locked"
+  },
+  "effort": {
+    "label": "Effort depth",
+    "low": "low",
+    "medium": "medium",
+    "high": "high"
+  },
+  "tabs": {
+    "overview": "Overview",
+    "verification": "Verification",
+    "states": "8 states"
+  },
+  "verification": {
+    "sectionTitle": "5 verification labels & safety guards",
+    "missingLabelBanner": "Missing verification label; unverified",
+    "fabricatedLeakBanner": "System error. Removed content appeared in the final output.",
+    "viewAudit": "View verification",
+    "removedSection": "Removed (audit log only)",
+    "missingCount": "Missing label",
+    "coverage": "Label coverage",
+    "labels": {
+      "VERIFIED_QUOTE": "Exact quote match",
+      "VERIFIED_SOURCE": "Verified source",
+      "UNVERIFIED": "Unverified",
+      "UNSUPPORTED": "Unsupported",
+      "FABRICATED": "Removed"
+    }
+  },
+  "states": {
+    "loading": {
+      "title": "Loading data…",
+      "action": "Stop loading"
+    },
+    "empty": {
+      "title": "No runs yet.",
+      "action": "Create run"
+    },
+    "error": {
+      "title": "Unable to load data.",
+      "action": "Retry"
+    },
+    "offline": {
+      "title": "Local service is not responding.",
+      "action": "Check connection"
+    },
+    "limit": {
+      "title": "Call or budget limit reached for this run.",
+      "action": "View quota"
+    },
+    "running": {
+      "title": "Request is being processed.",
+      "action": "View progress"
+    },
+    "cancelled": {
+      "title": "The run was cancelled.",
+      "action": "Open new draft"
+    },
+    "partial": {
+      "title": "Partial results available. Some items are still missing.",
+      "action": "Reload missing items"
+    }
+  },
+  "typography": {
+    "sampleTitle": "Điều 12, khoản 3: thể chế, nghị định",
+    "sampleBody": "Vietnamese diacritics check across primary and fallback fonts (NFC / NFD)."
+  }
+}

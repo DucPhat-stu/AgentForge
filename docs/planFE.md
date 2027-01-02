@@ -65,11 +65,11 @@ frontend/
 ## 2. Lộ trình từng Sprint Frontend (FE-0 → FE-9)
 
 ### FE-0 — Khởi tạo, Tokens 4 mùa & Unslopped Primitive Kit
-- [ ] **FE-0.1** Tạo project `frontend/` (Vite + React + TS + Tailwind), cấu hình proxy tới `http://127.0.0.1:8000` và script `lint`, `test`, `build`.
-- [ ] **FE-0.2** Định nghĩa `tokens.css` cho 4 mùa sáng (**Xuân** mặc định, **Hạ**, **Thu**, **Đông**) + **Dark Reading**, cùng typography serif/sans/mono chuẩn dấu tiếng Việt.
-- [ ] **FE-0.3** Xây primitive kit unslopped: `Button` (`primary` / `secondary` / `ghost` / `danger-quiet`), `SegmentedControl` (thumb trượt), `UnderlineTabs`, `StatusDot` (5 nhãn xác minh), `Kbd`.
-- [ ] **FE-0.4** Xây `SeasonalCanvas` siêu nhẹ (≤ 20 hạt, nằm dưới thẻ mờ, `document.hidden` pause, `prefers-reduced-motion` auto-off, nút bật/tắt).
-- [ ] **FE-0.5** Unit test cho theme switcher, reduced-motion fallback và keyboard focus states.
+- [x] **FE-0.1** Tạo project `frontend/` (Vite + React + TS + Tailwind), cấu hình proxy tới `http://127.0.0.1:8000` và script `lint`, `test`, `build`.
+- [x] **FE-0.2** Định nghĩa `tokens.css` cho 4 mùa sáng (**Xuân** mặc định, **Hạ**, **Thu**, **Đông**) + **Dark Reading**, cùng typography serif/sans/mono chuẩn dấu tiếng Việt.
+- [x] **FE-0.3** Xây primitive kit unslopped: `Button` (`primary` / `secondary` / `ghost` / `danger-quiet`), `SegmentedControl` (thumb trượt), `UnderlineTabs`, `StatusDot` (5 nhãn xác minh), `Kbd`.
+- [x] **FE-0.4** Xây `SeasonalCanvas` siêu nhẹ (≤ 20 hạt, nằm dưới thẻ mờ, `document.hidden` pause, `prefers-reduced-motion` auto-off, nút bật/tắt).
+- [x] **FE-0.5** Unit test cho theme switcher, reduced-motion fallback và keyboard focus states.
 
 **Acceptance:** Chuyển 4 mùa mượt trên nền kem sáng; nút đúng tỷ lệ `32px / 7px`; bật `reduced-motion` thì canvas dừng vẽ hoàn toàn.
 
@@ -176,5 +176,10 @@ Trước khi chuyển từng feature FE từ `mock` sang `live`, cần đồng b
 ---
 
 ## 5. Nhật ký thay đổi frontend
+
+- **2027-01-02 · FE-0** — Hoàn thành 5 task trên nền dự án Vite có sẵn. Trang mẫu cho phép đổi bốn mùa và Dark Reading, thử bộ điều khiển bằng bàn phím và xem năm nhãn xác minh. Dùng Cambria cho tiêu đề vì Georgia hiển thị lệch dấu tiếng Việt trên Windows. Hiệu ứng mặc định tắt, tối đa 20 hạt. Các nút trên trang mẫu chỉ minh họa thao tác. FE-1 sẽ kết nối luồng chạy thật.
+  - Lint, TypeScript và build đạt. Vitest đạt 12/12, pytest đạt 30/30. Các test đặt cạnh component bằng `import.meta.vitest` và được loại khỏi bản build.
+  - Chromium kiểm tra giao diện ở 320–1350 px, nút cao 32 px, bo góc 7 px, chấm 6 px, điều hướng bàn phím và không có khung hình canvas mới khi bật giảm chuyển động.
+  - Uvicorn dùng MockProvider. `GET /health` trả 200 trực tiếp và qua `/api/health`. `POST /runs` thiếu thông tin xác thực trả 401 ở cả hai đường dẫn. Giữ nguyên contract.
 
 - **2026-12-29 · [Đặc tả 1.1](design.md)** — §2 quy định màu chữ phụ, tương phản và hiệu ứng mùa mặc định tắt. §7.1–§7.4 bổ sung i18n, tám trạng thái chung, xử lý thiếu nhãn và lọc Markdown. FE-9 cần đo CPU khi chạy cùng Ollama. Các tiêu chí này chờ triển khai và kiểm thử.

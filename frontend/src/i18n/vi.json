@@ -1,0 +1,106 @@
+{
+  "app": {
+    "title": "AgentForge Research",
+    "subtitle": "Hệ thống thiết kế FE-0 · Theme A (Editorial Academic)",
+    "disclaimer": "Hỗ trợ nghiên cứu, không phải tư vấn pháp lý.",
+    "localOnly": "Local-first · 127.0.0.1:8000"
+  },
+  "theme": {
+    "label": "Mùa & Chế độ đọc",
+    "spring": "Xuân",
+    "summer": "Hạ",
+    "autumn": "Thu",
+    "winter": "Đông",
+    "dark": "Dark Reading"
+  },
+  "motion": {
+    "label": "Hiệu ứng mùa",
+    "off": "Tắt",
+    "on": "Bật",
+    "pausedReduced": "Đã tắt theo thiết lập giảm chuyển động của hệ điều hành",
+    "pausedRunActive": "Tạm dừng khi có lần chạy đang xử lý",
+    "pausedHidden": "Tạm dừng khi tab đang ẩn",
+    "pausedUnknown": "Giữ nền tĩnh khi chưa rõ trạng thái kết nối",
+    "runIdle": "Giả lập: rảnh",
+    "runActive": "Giả lập: đang chạy",
+    "runUnknown": "Giả lập: chưa rõ"
+  },
+  "lang": {
+    "label": "Ngôn ngữ",
+    "vi": "Tiếng Việt",
+    "en": "English"
+  },
+  "buttons": {
+    "sectionTitle": "Hệ nút & Control (Unslopped Precision Kit)",
+    "primary": "Chạy nghiên cứu",
+    "secondary": "Đối chiếu nguồn",
+    "ghost": "Xem plan",
+    "dangerQuiet": "Từ chối",
+    "disabled": "Đã khóa"
+  },
+  "effort": {
+    "label": "Mức độ sâu (Effort)",
+    "low": "low",
+    "medium": "medium",
+    "high": "high"
+  },
+  "tabs": {
+    "overview": "Tổng quan",
+    "verification": "Kiểm duyệt",
+    "states": "8 trạng thái"
+  },
+  "verification": {
+    "sectionTitle": "5 nhãn xác minh & cảnh báo an toàn",
+    "missingLabelBanner": "Thiếu nhãn xác minh, chưa được kiểm chứng",
+    "fabricatedLeakBanner": "Lỗi hệ thống. Nội dung đã bị loại nhưng vẫn xuất hiện trong kết quả.",
+    "viewAudit": "Xem kiểm duyệt",
+    "removedSection": "Đã loại bỏ (chỉ hiển thị trong nhật ký kiểm duyệt)",
+    "missingCount": "Thiếu nhãn",
+    "coverage": "Độ phủ nhãn",
+    "labels": {
+      "VERIFIED_QUOTE": "Khớp nguyên văn",
+      "VERIFIED_SOURCE": "Nguồn xác minh",
+      "UNVERIFIED": "Chưa xác minh",
+      "UNSUPPORTED": "Chưa được ủng hộ",
+      "FABRICATED": "Đã bị loại bỏ"
+    }
+  },
+  "states": {
+    "loading": {
+      "title": "Đang tải dữ liệu…",
+      "action": "Dừng tải"
+    },
+    "empty": {
+      "title": "Chưa có lần chạy nào.",
+      "action": "Tạo lần chạy"
+    },
+    "error": {
+      "title": "Không thể tải dữ liệu.",
+      "action": "Thử lại"
+    },
+    "offline": {
+      "title": "Dịch vụ trên máy chưa phản hồi.",
+      "action": "Kiểm tra kết nối"
+    },
+    "limit": {
+      "title": "Đã hết lượt gọi hoặc ngân sách cho lần chạy này.",
+      "action": "Xem hạn mức"
+    },
+    "running": {
+      "title": "Yêu cầu đang được xử lý.",
+      "action": "Xem tiến độ"
+    },
+    "cancelled": {
+      "title": "Lần chạy đã bị hủy.",
+      "action": "Mở bản nháp mới"
+    },
+    "partial": {
+      "title": "Đã có một phần kết quả. Một số mục vẫn còn thiếu.",
+      "action": "Tải lại phần còn thiếu"
+    }
+  },
+  "typography": {
+    "sampleTitle": "Điều 12, khoản 3: thể chế, nghị định",
+    "sampleBody": "Kiểm tra dấu tiếng Việt trên font chính và font dự phòng (NFC / NFD)."
+  }
+}
